@@ -31,7 +31,7 @@ meta/
   main.yml                   # Galaxy metadata: supported platforms, tags, no role dependencies
 molecule/
   default/
-    converge.yml              # test playbook: applies the role with sample npm packages
+    converge.yml              # test playbook: applies geerlingguy.nodejs (this role) with sample npm packages
     molecule.yml               # scenario config: Docker driver, lint step, platform image
     playbook-latest.yml        # converge variant pinned to nodejs_version 13.x
 tasks/
@@ -76,6 +76,14 @@ default converge playbook:
 ```bash
 MOLECULE_PLAYBOOK=playbook-latest.yml molecule test
 ```
+
+`molecule/default/converge.yml` references the role under test as `geerlingguy.nodejs`, but
+there's no `molecule/default/requirements.yml` installing anything by that name, and
+`meta/main.yml` declares no `role_name` override either. A bare `molecule test` from a plain
+`ansible-role-nodejs` checkout can't resolve the role — it only works in CI because
+`.travis.yml` renames the checked-out directory to `geerlingguy.$ROLE_NAME` first
+(`mv ansible-role-$ROLE_NAME geerlingguy.$ROLE_NAME`). Do the same rename locally before
+running `molecule test` from a fresh checkout.
 
 ## Conventions
 
