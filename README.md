@@ -1,36 +1,42 @@
-# Ansible Role: Node.js
+# ansible-role-nodejs
 
-[![Build Status](https://travis-ci.org/geerlingguy/ansible-role-nodejs.svg?branch=master)](https://travis-ci.org/geerlingguy/ansible-role-nodejs)
+Ansible role that installs Node.js and npm on RHEL/CentOS or Debian/Ubuntu hosts via NodeSource.
 
-Installs Node.js on RHEL/CentOS or Debian/Ubuntu.
+This is a fork of [geerlingguy/ansible-role-nodejs](https://github.com/geerlingguy/ansible-role-nodejs).
+See [AGENTS.md](AGENTS.md) for how the role is structured internally and the full command
+reference (lint, molecule test scenarios).
 
 ## Requirements
 
 None.
 
-## Role Variables
+## Role variables
 
-Available variables are listed below, along with default values (see `defaults/main.yml`):
+Defaults live in `defaults/main.yml`:
 
     nodejs_version: "12.x"
 
-The Node.js version to install. "12.x" is the default and works on most supported OSes. Other versions such as "8.x", "10.x", "13.x", etc. should work on the latest versions of Debian/Ubuntu and RHEL/CentOS.
+The Node.js version line to install. Other NodeSource lines (`"8.x"`, `"14.x"`, etc.) work on any
+currently-supported Debian/Ubuntu or RHEL/CentOS release.
 
-    nodejs_install_npm_user: "{{ ansible_ssh_user }}"
+    # nodejs_install_npm_user: username
 
-The user for whom the npm packages will be installed can be set here, this defaults to `ansible_user`.
+The user global npm packages install as. Not set by default — when left undefined,
+`tasks/main.yml` computes it via a fact as `"{{ ansible_user | default(lookup('env', 'USER')) }}"`
+(the connecting Ansible user, falling back to the local `$USER` env var).
 
     npm_config_prefix: "/usr/local/lib/npm"
 
-The global installation directory. This should be writeable by the `nodejs_install_npm_user`.
+The global installation directory. Must be writeable by `nodejs_install_npm_user`.
 
     npm_config_unsafe_perm: "false"
 
-Set to true to suppress the UID/GID switching when running package scripts. If set explicitly to false, then installing as a non-root user will fail.
+Set `true` to suppress npm's UID/GID switching when running package scripts. Installing as a
+non-root user fails unless this is `true`.
 
     nodejs_npm_global_packages: []
 
-A list of npm packages with a `name` and (optional) `version` to be installed globally. For example:
+A list of npm packages to install globally, each with a `name` and optional `version`:
 
     nodejs_npm_global_packages:
       # Install a specific version of a package.
@@ -40,23 +46,23 @@ A list of npm packages with a `name` and (optional) `version` to be installed gl
       - name: node-sass
       # This shorthand syntax also works (same as previous example).
       - node-sass
-<!-- code block separator -->
 
     nodejs_package_json_path: ""
 
-Set a path pointing to a particular `package.json` (e.g. `"/var/www/app/package.json"`). This will install all of the defined packages globally using Ansible's `npm` module.
+Path to a `package.json` to install globally via Ansible's `npm` module (e.g.
+`"/var/www/app/package.json"`).
 
 ## Dependencies
 
 None.
 
-## Example Playbook
+## Example playbook
 
     - hosts: utility
       vars_files:
         - vars/main.yml
       roles:
-        - geerlingguy.nodejs
+        - nodejs
 
 *Inside `vars/main.yml`*:
 
@@ -64,10 +70,24 @@ None.
       - name: jslint
       - name: node-sass
 
+The role name under `roles:` depends on how you pull this repo in (Galaxy name, or a path/name
+set in your `requirements.yml`) — substitute whatever name you gave it there.
+
+## Testing locally
+
+This role is tested with [Molecule](https://molecule.readthedocs.io/) against Docker containers.
+See [AGENTS.md](AGENTS.md#commands) for the full command set (lint, single-distro runs, the
+latest-Node.js scenario).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
-MIT / BSD
+MIT
 
-## Author Information
+## Author information
 
-This role was created in 2014 by [Jeff Geerling](https://www.jeffgeerling.com/), author of [Ansible for DevOps](https://www.ansiblefordevops.com/).
+Originally created in 2014 by [Jeff Geerling](https://www.jeffgeerling.com/), author of
+[Ansible for DevOps](https://www.ansiblefordevops.com/).
